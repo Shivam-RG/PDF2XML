@@ -17,10 +17,13 @@ except ImportError:
 
 try:
     import tabula
+    # Test if Java is available
+    import subprocess
+    subprocess.run(['java', '-version'], capture_output=True, check=True)
     TABULA_AVAILABLE = True
-except ImportError:
+except (ImportError, subprocess.CalledProcessError, FileNotFoundError):
     TABULA_AVAILABLE = False
-    print("Warning: tabula-py not available. Alternative table extraction will be used.")
+    print("Warning: tabula-py or Java not available. Alternative table extraction will be used.")
 
 class PDFToXMLConverter:
     def __init__(self, log_level=logging.INFO):
@@ -261,17 +264,17 @@ class PDFToXMLConverter:
         return output_path
 
 def main():
-    # if len(sys.argv) < 2:
-    #     print("Usage: python pdf_to_xml_converter.py <pdf_file> [output_file]")
-    #     sys.exit(1)
+    os.makedirs('pdf_files',exist_ok=True)
+    os.makedirs('xml_files',exist_ok=True)
     
-    pdf_file = 'CAR 145 Issue 3 - 31 July 2024 - DGCA.pdf'
-    output_file = r'xml_file\CAR 145 Issue 3 - 31 July 2024 - DGCA.xml'
+    pdf_files = os.listdir('pdf_files')
+    output_files = [os.path.splitext(f)[0] for f in pdf_files]
     
     converter = PDFToXMLConverter()
     try:
-        result = converter.convert_pdf_to_xml(pdf_file, output_file)
-        print(f"Conversion completed: {result}")
+        for pdf_file,xml_file in zip(pdf_files,output_files):
+            result = converter.convert_pdf_to_xml(os.path.join('pdf_files',pdf_file),os.path.join('xml_files',f"{xml_file}.xml"))
+            print(f"Conversion completed: {result}")
     except Exception as e:
         print(f"Conversion failed: {e}")
         sys.exit(1)
