@@ -1,0 +1,7 @@
+PyPDF2
+pdfplumber
+tabula-py
+camelot-py
+lxml
+pandas
+openpyxl
